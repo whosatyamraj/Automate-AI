@@ -5,10 +5,14 @@ import User from "../models/user.model.js";
 import { app } from "../config/firebase.js";
 
 
+const isProduction =
+  process.env.NODE_ENV === "production" ||
+  (process.env.CLIENT_URL || "").startsWith("https://");
+
 const cookieOptions = {
   httpOnly: true,
-  secure: false,
-  sameSite: "strict",
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
