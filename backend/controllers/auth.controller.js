@@ -28,6 +28,13 @@ export const login = async (req, res) => {
       });
     }
 
+    if (!app) {
+      return res.status(500).json({
+        success: false,
+        message: "Firebase Admin is not configured on the server.",
+      });
+    }
+
     const decoded = await getAuth(app).verifyIdToken(firebaseToken);
 
     if (!decoded.uid || !decoded.email) {
