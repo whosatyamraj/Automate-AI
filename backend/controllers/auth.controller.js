@@ -7,6 +7,7 @@ import { app } from "../config/firebase.js";
 
 const isProduction =
   process.env.NODE_ENV === "production" ||
+  Boolean(process.env.VERCEL) ||
   (process.env.CLIENT_URL || "").startsWith("https://");
 
 const cookieOptions = {

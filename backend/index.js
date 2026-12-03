@@ -22,6 +22,13 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .map((origin) => origin.trim().replace(/\/$/, ""))
   .filter(Boolean);
 
+if (process.env.VERCEL_URL) {
+  allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+}
+if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  allowedOrigins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+}
+
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -37,6 +44,16 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error("MongoDB connection failed:", error.message);
+    res.status(500).json({ success: false, message: "Database connection failed." });
+  }
+});
+
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok", service: "AutoMate AI API" });
 });
@@ -49,10 +66,14 @@ app.use("/api/integrations", integrationRouter);
 app.use("/api/payment", paymentRouter);
 
 
-app.listen(PORT, () => {
-  console.log(`AutoMate AI API running at ${PORT}`);
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`AutoMate AI API running at ${PORT}`);
 
-  connectDB().catch((error) => {
-    console.error("MongoDB connection failed:", error.message);
+    connectDB().catch((error) => {
+      console.error("MongoDB connection failed:", error.message);
+    });
   });
-});
+}
+
+export default app;

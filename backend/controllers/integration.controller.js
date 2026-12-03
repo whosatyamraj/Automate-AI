@@ -139,8 +139,9 @@ export const googleCallback = async (req, res) => {
 
     await connection.save();
 
+    const frontendBase = (process.env.FRONTEND_URL || "").replace(/\/$/, "");
     return res.redirect(
-      `${process.env.FRONTEND_URL}/?google=connected`
+      `${frontendBase}/?google=connected`
     );
   } catch (error) {
     console.error("Google OAuth callback:", error.message);
@@ -292,8 +293,9 @@ export const instagramCallback = async (req, res) => {
         error_description || error
       );
 
+      const frontendBase = (process.env.FRONTEND_URL || "").replace(/\/$/, "");
       return res.redirect(
-        `${process.env.FRONTEND_URL}/?instagram=error`
+        `${frontendBase}/?instagram=error`
       );
     }
 
@@ -366,8 +368,9 @@ connection.status = "connected";
 connection.connectedAt = new Date();
 
 await connection.save();
+    const frontendBase = (process.env.FRONTEND_URL || "").replace(/\/$/, "");
     return res.redirect(
-      `${process.env.FRONTEND_URL}/?instagram=connected`
+      `${frontendBase}/?instagram=connected`
     );
   } catch (error) {
     console.error(
@@ -375,8 +378,9 @@ await connection.save();
       error.response?.data || error.message
     );
 
+    const frontendBase = (process.env.FRONTEND_URL || "").replace(/\/$/, "");
     return res.redirect(
-      `${process.env.FRONTEND_URL}/?instagram=error`
+      `${frontendBase}/?instagram=error`
     );
   }
 };
